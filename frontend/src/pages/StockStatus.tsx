@@ -37,7 +37,7 @@ export default function StockStatus() {
 
   const fmt = (iso: string) => new Date(iso).toLocaleString(lang === 'sr' ? 'sr-Latn-RS' : 'en-GB', { timeZone: 'Europe/Belgrade', dateStyle: 'short', timeStyle: 'short' });
   const print = () => {
-    const p = new URLSearchParams({ from: dayStart(fromDay), to: dayAfter(toDay), back: '/stock-status' });
+    const p = new URLSearchParams({ from: dayStart(fromDay), to: dayAfter(toDay), summary: '1', fromDay, toDay, back: '/stock-status' });
     if (techId) p.set('technicianId', techId);
     navigate(`/stock-docs/print?${p.toString()}`);
   };

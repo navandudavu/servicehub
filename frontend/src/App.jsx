@@ -80,7 +80,7 @@ export default function App() {
         <RequireAuth><RequireAdmin><StockDocPrintPage /></RequireAdmin></RequireAuth>
       } />
       <Route path="/parts" element={
-        <RequireAuth><Layout><Parts /></Layout></RequireAuth>
+        <RequireAuth><RequireAdmin><Layout><Parts /></Layout></RequireAdmin></RequireAuth>
       } />
       <Route path="/reports" element={
         <RequireAuth><RequireOwner><Layout><Reports /></Layout></RequireOwner></RequireAuth>

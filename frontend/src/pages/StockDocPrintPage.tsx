@@ -29,6 +29,34 @@ const CSS = `
   @media print { .no-print { display: none !important; } }
 `;
 
+// Quantities are summed as whole thousandths (BigInt), never as floating point numbers.
+const toMilli = (q: string): bigint => {
+  const [i, f = ''] = q.trim().split('.');
+  return BigInt(i || '0') * 1000n + BigInt((f + '000').slice(0, 3));
+};
+const fmtQty = (m: bigint): string => {
+  const neg = m < 0n; const a = neg ? -m : m;
+  const frac = (a % 1000n).toString().padStart(3, '0').replace(/0+$/, '');
+  return `${neg ? '-' : ''}${a / 1000n}${frac ? ',' + frac : ''}`;
+};
+
+interface SumRow { key: string; sku: string; name: string; unit: string; zad: bigint; raz: bigint }
+function summarize(docs: StockDocView[]): { technician: string; rows: SumRow[] }[] {
+  const byTech = new Map<string, Map<string, SumRow>>();
+  for (const d of docs) {
+    const rows = byTech.get(d.technicianName) ?? new Map<string, SumRow>();
+    byTech.set(d.technicianName, rows);
+    for (const l of d.lines) {
+      const key = `${l.partId ?? ''}|${l.sku ?? ''}|${l.name}|${l.unit}`;
+      const r = rows.get(key) ?? { key, sku: l.sku ?? '', name: l.name, unit: l.unit, zad: 0n, raz: 0n };
+      rows.set(key, r);
+      if (d.type === 'ZAD') r.zad += toMilli(l.quantity); else r.raz += toMilli(l.quantity);
+    }
+  }
+  return [...byTech.entries()].sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([technician, rows]) => ({ technician, rows: [...rows.values()].sort((a, b) => a.name.localeCompare(b.name)) }));
+}
+
 /**
  * Standalone page (no sidebar): one Zaduzenje / Razduzenje as the paper the old software printed
  * (?id=), or all documents of a filter (?type=&technicianId=&from=&to=) one after another.
@@ -43,6 +71,9 @@ export default function StockDocPrintPage() {
   const technicianId = search.get('technicianId');
   const from = search.get('from');
   const to = search.get('to');
+  const summary = search.get('summary') === '1';       // Status Magacina: one paper with the sums of ZAD - RAZ instead of every document
+  const fromDay = search.get('fromDay');
+  const toDay = search.get('toDay');
 
   const [docs, setDocs] = useState<StockDocView[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -65,6 +96,8 @@ export default function StockDocPrintPage() {
   const backTo = search.get('back');
   const back = () => navigate(backTo ?? (id && docs?.[0] ? (docs[0].type === 'ZAD' ? '/zaduzenje' : '/razduzenje') : (type === 'RAZ' ? '/razduzenje' : '/zaduzenje')));
 
+  const sums = summary && docs ? summarize(docs) : [];
+
   return (
     <div style={{ background: '#fff', minHeight: '100vh', padding: 24 }}>
       <div className="no-print" style={{ display: 'flex', gap: 8, maxWidth: '182mm', margin: '0 auto 20px' }}>
@@ -74,7 +107,37 @@ export default function StockDocPrintPage() {
       {failed && <p>{t('nalogForm_unexpected')}</p>}
       {!docs && !failed && <Spinner label={t('jobBoard_loading')} />}
       {docs && docs.length === 0 && <p>{t('stockDoc_empty')}</p>}
-      {docs && docs.length > 0 && (
+      {docs && docs.length > 0 && summary && (
+        <div className="sd-print">
+          <style>{CSS}</style>
+          <div className="head">
+            <img src="/elgor-logo.png" alt="" />
+            <div>
+              <div className="name">{COMPANY.name}</div>
+              <div className="sub">{COMPANY.address} · {COMPANY.email}</div>
+            </div>
+          </div>
+          <h1>{t('stockStatus_summaryTitle')}</h1>
+          <div className="meta">{t('stockStatus_period')}: {fromDay} – {toDay}</div>
+          {sums.map((g) => (
+            <div key={g.technician} style={{ breakInside: 'avoid', marginBottom: 14 }}>
+              <div className="tech"><div>{t('stockDoc_technician')}:</div><div>{g.technician}</div></div>
+              <table>
+                <thead>
+                  <tr><th>{t('stockDoc_sku')}</th><th>{t('stockDoc_description')}</th><th>{t('stockDoc_unit')}</th>
+                    <th className="num">{t('stockStatus_issued')}</th><th className="num">{t('stockStatus_returned')}</th><th className="num">{t('stockStatus_difference')}</th></tr>
+                </thead>
+                <tbody>
+                  {g.rows.map((r) => (
+                    <tr key={r.key}><td>{r.sku}</td><td>{r.name}</td><td>{r.unit}</td><td className="num">{fmtQty(r.zad)}</td><td className="num">{fmtQty(r.raz)}</td><td className="num"><b>{fmtQty(r.zad - r.raz)}</b></td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ))}
+        </div>
+      )}
+      {docs && docs.length > 0 && !summary && (
         <div className="sd-print">
           <style>{CSS}</style>
           {docs.map((d) => (
