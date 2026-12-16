@@ -123,6 +123,7 @@ class NalogServiceIntegrationTest extends AbstractIntegrationTest {
     @Test
     void cannotCompleteUntilAPriceWasTyped() {
         NalogResponse n = service.create(req(NalogStatus.DISPATCHED, 2L), null, admin);
+        service.changeStatus(n.id(), NalogStatus.IN_PROGRESS, null, tech2);
         addNote(n.id(), "Zamenjen deo");
         addPhoto(n.id(), "before");
         addPhoto(n.id(), "after");
