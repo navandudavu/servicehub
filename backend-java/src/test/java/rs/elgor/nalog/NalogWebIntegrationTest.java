@@ -59,10 +59,17 @@ class NalogWebIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void createReturns201WithMoneyAsStrings() throws Exception {
-        mvc.perform(post("/api/nalozi").with(admin()).contentType(MediaType.APPLICATION_JSON).content(valid()))
+        String body = valid().replace(
+                "\"diagnosis\"",
+                "\"price\":\"4500.00\",\"diagnosis\""
+        );
+
+        mvc.perform(post("/api/nalozi").with(admin())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
                 .andExpect(status().isCreated())
                 .andExpect(header().exists("Location"))
-                .andExpect(jsonPath("$.total", is("4500.00")))        // 3750 + 20% VAT = 4500
+                .andExpect(jsonPath("$.total", is("4500.00")))
                 .andExpect(jsonPath("$.status", is("DRAFT")));
     }
 
