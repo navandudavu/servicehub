@@ -34,7 +34,7 @@ export default function Layout({ children }) {
   ];
   // Zaduzenje, Razduzenje and Magacin are admin-level (technicians use the phone); Reports and Team are admin only.
   const items = isAdminLevel(user?.role)
-    ? [...navItems, ...adminNavItems.filter((i) => (i.to !== '/team' && i.to !== '/reports') || isOwner(user?.role))]
+    ? [...navItems, ...adminNavItems.filter((i) => i.to !== '/team' || isOwner(user?.role))]
     : navItems;
 
   return (

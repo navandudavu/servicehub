@@ -16,6 +16,8 @@ import { usePolling } from '../hooks/usePolling';
 import { formatMoney } from '../print/formatMoney';
 import { EDITABLE_STATUSES, NEXT_STATUSES, type NalogEventView, type NalogResponse, type NalogStatus, type TechnicianView } from '../types/nalog';
 import { isAdminLevel, isOwner } from '../context/roles';
+import { fmtDate, fmtDateTime } from '../utils/dates';
+import DateField from '../components/DateField';
 
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
@@ -138,9 +140,7 @@ export default function NalogDetail() {
     );
   }
 
-  const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(locale, { dateStyle: 'short' });
-  const fmtDateTime = (iso: string) => new Date(iso).toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short' });
-  const closed = nalog.status === 'COMPLETED' || nalog.status === 'CANCELLED';
+      const closed = nalog.status === 'COMPLETED' || nalog.status === 'CANCELLED';
   // A technician the nalog was taken away from can still open it (archive) but changes nothing.
   const archived = !isAdmin && nalog.assignedToId !== (user?.id ?? null);
   const moves = archived ? [] : NEXT_STATUSES[nalog.status].filter((s) => s !== 'CANCELLED');
@@ -247,7 +247,7 @@ export default function NalogDetail() {
                 <div>
                   <div>{t('nalogDetail_setVisit')}:</div>
                   <div style={{ display: 'flex', gap: 6, marginTop: 4, flexWrap: 'wrap' }}>
-                    <input className="input" type="date" value={visit} onChange={(e) => setVisit(e.target.value)} style={{ flex: 1, minWidth: 170 }} />
+                    <DateField value={visit} onChange={setVisit} style={{ flex: 1, minWidth: 170 }} />
                     <button className="btn btn-sm" disabled={busy || !visit}
                             onClick={() => run(() => nalogApi.setSchedule(nalog.id, new Date(`${visit}T12:00:00`).toISOString()))}>{t('nalogDetail_saveVisit')}</button>
                     {nalog.scheduledAt && (

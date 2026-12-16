@@ -5,6 +5,7 @@ import Spinner from '../components/Spinner';
 import { useLang } from '../i18n/typedLang';
 import { COMPANY } from '../print/company';
 import type { StockDocType, StockDocView } from '../types/nalog';
+import { fmtDateTime, fmtDay } from '../utils/dates';
 
 const CSS = `
   @page { size: A4; margin: 14mm; }
@@ -92,7 +93,7 @@ export default function StockDocPrintPage() {
     return () => ctrl.abort();
   }, [id, type, technicianId, from, to]);
 
-  const fmt = (iso: string) => new Date(iso).toLocaleString(lang === 'sr' ? 'sr-Latn-RS' : 'en-GB', { timeZone: 'Europe/Belgrade' });
+  const fmt = fmtDateTime;
   const backTo = search.get('back');
   const back = () => navigate(backTo ?? (id && docs?.[0] ? (docs[0].type === 'ZAD' ? '/zaduzenje' : '/razduzenje') : (type === 'RAZ' ? '/razduzenje' : '/zaduzenje')));
 
@@ -118,7 +119,7 @@ export default function StockDocPrintPage() {
             </div>
           </div>
           <h1>{t('stockStatus_summaryTitle')}</h1>
-          <div className="meta">{t('stockStatus_period')}: {fromDay} – {toDay}</div>
+          <div className="meta">{t('stockStatus_period')}: {fmtDay(fromDay)} – {fmtDay(toDay)}</div>
           {sums.map((g) => (
             <div key={g.technician} style={{ breakInside: 'avoid', marginBottom: 14 }}>
               <div className="tech"><div>{t('stockDoc_technician')}:</div><div>{g.technician}</div></div>
@@ -152,6 +153,7 @@ export default function StockDocPrintPage() {
               <h1>{d.type === 'ZAD' ? t('stockDoc_printTitle_zad') : t('stockDoc_printTitle_raz')} {d.docNo}</h1>
               <div className="meta">{t('stockDoc_datetime')}: {fmt(d.docAt)}</div>
               <div className="tech"><div>{t('stockDoc_technician')}:</div><div>{d.technicianName}</div></div>
+              {d.type === 'RAZ' && <div className="meta">{t('stockDoc_nalog')}: {d.nalogId ? d.nalogNumber : t('stockDoc_manualRaz')}</div>}
               <table>
                 <thead>
                   <tr><th>{t('stockDoc_sku')}</th><th>{t('stockDoc_description')}</th><th className="num">{t('stockDoc_quantity')}</th><th>{t('stockDoc_unit')}</th></tr>

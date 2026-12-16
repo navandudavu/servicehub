@@ -16,6 +16,8 @@ import { useSelection } from '../hooks/useSelection';
 import { formatMoney } from '../print/formatMoney';
 import { NALOG_STATUSES, type NalogStatus, type NalogSummary, type PageResponse, type TechnicianView } from '../types/nalog';
 import { isAdminLevel } from '../context/roles';
+import { fmtDate } from '../utils/dates';
+import DateField from '../components/DateField';
 
 
 const PAGE_SIZE = 20;
@@ -133,8 +135,7 @@ export default function NalozList() {
     }
   }
 
-  const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
-
+  
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20, gap: 16 }}>
@@ -155,11 +156,11 @@ export default function NalozList() {
         </select>
         <label style={{ display: 'flex', alignItems: 'center', gap: 6, margin: 0, fontSize: 12.5, color: 'var(--stone)' }}>
           {t('nalog_dateFrom')}
-          <input className="input" type="date" style={{ width: 'auto' }} value={fromDate} onChange={(e) => { setFromDate(e.target.value); setPage(0); }} />
+          <DateField value={fromDate} onChange={(v) => { setFromDate(v); setPage(0); }} />
         </label>
         <label style={{ display: 'flex', alignItems: 'center', gap: 6, margin: 0, fontSize: 12.5, color: 'var(--stone)' }}>
           {t('nalog_dateTo')}
-          <input className="input" type="date" style={{ width: 'auto' }} value={toDate} onChange={(e) => { setToDate(e.target.value); setPage(0); }} />
+          <DateField value={toDate} onChange={(v) => { setToDate(v); setPage(0); }} />
         </label>
         {isAdmin && (
           <select className="input" style={{ width: 'auto' }} value={assignedTo}

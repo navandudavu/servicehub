@@ -12,6 +12,7 @@ import { SelectBox } from '../components/SelectBox';
 import { useSelection } from '../hooks/useSelection';
 import EmptyState from '../components/EmptyState';
 import { isAdminLevel } from '../context/roles';
+import { fmtDate } from '../utils/dates';
 
 
 export default function Customers() {
@@ -272,7 +273,7 @@ function CustomerDetailModal({ customerId, onClose, onChanged }) {
               <span>
                 <strong>{n.nalogNumber}</strong>
                 {n.applianceBrand ? ` — ${n.applianceBrand} ${n.applianceModel || ''}` : ''}
-                <span style={{ color: 'var(--stone)' }}> · {new Date(n.createdAt).toLocaleDateString()}</span>
+                <span style={{ color: 'var(--stone)' }}> · {fmtDate(n.createdAt)}</span>
               </span>
               <NalogStatusTag status={n.status} />
             </Link>

@@ -313,6 +313,8 @@ export const translations = {
     stockStatus_print: 'Print',
     stockStatus_empty: 'No Zaduženje or Razduženje on this day.',
     stockStatus_fromNalog: 'from nalog',
+    stockDoc_manualRaz: 'Issue return - warehouse',
+    stockDoc_nalog: 'Nalog',
     calendar_dayEmpty: 'No work orders on this day.',
     calendar_noJobs: "No scheduled work orders this month. Set the planned visit on a work order's page.",
 
@@ -871,6 +873,8 @@ export const translations = {
     stockStatus_print: 'Štampaj',
     stockStatus_empty: 'Nema zaduženja ni razduženja tog dana.',
     stockStatus_fromNalog: 'iz naloga',
+    stockDoc_manualRaz: 'Razduženje - magacin',
+    stockDoc_nalog: 'Nalog',
     calendar_dayEmpty: 'Nema naloga za ovaj dan.',
     calendar_noJobs: 'Nema zakazanih radnih naloga ovog meseca. Zakažite na stranici naloga.',
 
@@ -920,7 +924,7 @@ export const translations = {
     nalog_empty: "Nema radnih naloga.",
     nalog_prev: "‹ Prethodna",
     nalog_next: "Sledeća ›",
-    nalogStatus_DRAFT: "Nacrt",
+    nalogStatus_DRAFT: "Nedodeljen",
     nalogStatus_DISPATCHED: "Dodeljen",
     nalogStatus_IN_PROGRESS: "U toku",
     nalogStatus_AWAITING_PARTS: "Čeka delove",

@@ -529,7 +529,7 @@ public class NalogService {
         }
         n.setScheduledAt(scheduledAt);
         events.record(n.getId(), actor, "SCHEDULE", scheduledAt == null ? "Zakazivanje uklonjeno"
-                : "Zakazano: " + java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy.")
+                : "Zakazano: " + java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")
                         .withZone(java.time.ZoneId.of("Europe/Belgrade")).format(scheduledAt));
         return NalogResponse.from(n);
     }

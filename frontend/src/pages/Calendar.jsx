@@ -4,6 +4,7 @@ import { nalogApi } from '../api/nalog';
 import { useLang } from '../i18n/LangContext';
 import { usePolling } from '../hooks/usePolling';
 import { NalogStatusTag } from '../components/NalogStatusTag';
+import { fmtDay } from '../utils/dates';
 
 function startOfWeek(date) {
   const d = new Date(date);
@@ -154,7 +155,7 @@ export default function Calendar() {
           <div className="card" onClick={(ev) => ev.stopPropagation()} style={{ width: 'min(560px, 92vw)', maxHeight: '80vh', overflowY: 'auto', padding: 20, background: 'var(--card-bg, #fff)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
               <h2 style={{ fontSize: 17, fontWeight: 600, margin: 0 }}>
-                {new Date(`${openDay}T00:00:00`).toLocaleDateString(localeTag, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+                {new Date(`${openDay}T00:00:00`).toLocaleDateString(localeTag, { weekday: 'long' })}, {fmtDay(openDay)}
               </h2>
               <button className="btn-secondary btn-sm" onClick={() => setOpenDay(null)}>{t('calendar_close')}</button>
             </div>

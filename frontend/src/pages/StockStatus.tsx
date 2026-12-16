@@ -4,6 +4,8 @@ import { nalogApi } from '../api/nalog';
 import Spinner from '../components/Spinner';
 import { useLang } from '../i18n/typedLang';
 import type { StockDocView, TechnicianView } from '../types/nalog';
+import { fmtDateTime } from '../utils/dates';
+import DateField from '../components/DateField';
 
 const todayStr = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Belgrade' });
 const dayStart = (d: string) => new Date(`${d}T00:00:00`).toISOString();
@@ -35,7 +37,7 @@ export default function StockStatus() {
     return () => ctrl.abort();
   }, [fromDay, toDay, techId]);
 
-  const fmt = (iso: string) => new Date(iso).toLocaleString(lang === 'sr' ? 'sr-Latn-RS' : 'en-GB', { timeZone: 'Europe/Belgrade', dateStyle: 'short', timeStyle: 'short' });
+  const fmt = fmtDateTime;
   const print = () => {
     const p = new URLSearchParams({ from: dayStart(fromDay), to: dayAfter(toDay), summary: '1', fromDay, toDay, back: '/stock-status' });
     if (techId) p.set('technicianId', techId);
@@ -49,10 +51,10 @@ export default function StockStatus() {
 
       <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'flex-end', marginBottom: 20 }}>
         <label style={{ fontSize: 12.5 }}>{t('stockStatus_day')}<br />
-          <input className="input" type="date" value={fromDay} max={toDay} onChange={(e) => setFromDay(e.target.value)} />
+          <DateField value={fromDay} max={toDay} onChange={setFromDay} />
         </label>
         <label style={{ fontSize: 12.5 }}>{t('stockStatus_toDay')}<br />
-          <input className="input" type="date" value={toDay} min={fromDay} onChange={(e) => setToDay(e.target.value)} />
+          <DateField value={toDay} min={fromDay} onChange={setToDay} />
         </label>
         <label style={{ fontSize: 12.5 }}>{t('stockStatus_technician')}<br />
           <select className="input" value={techId} onChange={(e) => setTechId(e.target.value)}>
@@ -72,7 +74,7 @@ export default function StockStatus() {
             <strong>{d.type === 'ZAD' ? t('stockDoc_title_zad') : t('stockDoc_title_raz')} {d.docNo}</strong>
             <span style={{ color: 'var(--stone)', fontSize: 13 }}>
               {fmt(d.docAt)} · {d.technicianName}
-              {d.nalogId && <> · {t('stockStatus_fromNalog')} <Link to={`/nalozi/${d.nalogId}`}>{d.nalogNumber}</Link></>}
+              {d.nalogId ? <> · {t('stockStatus_fromNalog')} <Link to={`/nalozi/${d.nalogId}`}>{d.nalogNumber}</Link></> : d.type === 'RAZ' && <> · {t('stockDoc_manualRaz')}</>}
             </span>
           </div>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13.5 }}>

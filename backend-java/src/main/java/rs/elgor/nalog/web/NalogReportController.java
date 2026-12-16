@@ -14,10 +14,10 @@ import rs.elgor.nalog.service.NalogReportService;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 
-/** Owner (admin account) only: a manager has no access to reports, and technicians never see reports. */
+/** Admin-level (admin and manager); technicians never see reports. */
 @RestController
 @RequestMapping("/api/nalozi/reports")
-@PreAuthorize("hasRole('OWNER')")
+@PreAuthorize("hasRole('ADMIN')")
 public class NalogReportController {
 
     private final NalogReportService reports;

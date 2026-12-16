@@ -72,10 +72,10 @@ class ManagerRoleIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void managerHasNoAccessToReportsButAdminDoes() throws Exception {
+    void managerAndAdminCanOpenReportsButTechnicianCannot() throws Exception {
         mvc.perform(get("/api/nalozi/reports/counts").with(as(4, "Menadžer", "manager"))
                 .param("from", "2026-01-01T00:00:00Z").param("to", "2026-02-01T00:00:00Z"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isOk());
         mvc.perform(get("/api/nalozi/reports/counts").with(as(1, "Admin", "admin"))
                 .param("from", "2026-01-01T00:00:00Z").param("to", "2026-02-01T00:00:00Z"))
                 .andExpect(status().isOk());

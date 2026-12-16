@@ -78,17 +78,37 @@ public class NalogMaterialService {
             }
         }
 
-        StockDoc d = new StockDoc();
-        d.setType(StockDoc.Type.RAZ);
-        d.setDocNo(docs.nextRazNo());
-        d.setTechnicianId(techId);
-        d.setDocAt(Instant.now());
-        d.setCreatedBy(actor.id());
-        d.setCreatedByName(actor.name());
-        d.setNalogId(nalogId);
-        stock.fillLines(d, req.lines());
+        // one Razduzenje per nalog: parts added later join the document that already exists for this nalog
+        StockDoc existing = docs.findByNalogIdOrderByDocAtAscIdAsc(nalogId).stream()
+                .filter(x -> x.getType() == StockDoc.Type.RAZ && Objects.equals(x.getTechnicianId(), techId)).findFirst().orElse(null);
+        StockDoc d;
+        if (existing != null) {
+            d = existing;
+            stock.saveRevision(d, actor);
+            List<LineRequest> fresh = new ArrayList<>();
+            for (LineRequest r : req.lines()) {
+                StockDocLine same = d.getLines().stream().filter(l -> l.getPartId().equals(r.partId())).findFirst().orElse(null);
+                if (same != null) {
+                    same.setQuantity(same.getQuantity().add(r.quantity().setScale(3, RoundingMode.HALF_UP)));
+                } else {
+                    fresh.add(r);
+                }
+            }
+            stock.fillLines(d, fresh);
+            d.setUpdatedByName(actor.name());
+        } else {
+            d = new StockDoc();
+            d.setType(StockDoc.Type.RAZ);
+            d.setDocNo(docs.nextRazNo());
+            d.setTechnicianId(techId);
+            d.setDocAt(Instant.now());
+            d.setCreatedBy(actor.id());
+            d.setCreatedByName(actor.name());
+            d.setNalogId(nalogId);
+            stock.fillLines(d, req.lines());
+        }
         docs.saveAndFlush(d);
-        events.record(nalogId, actor, "MATERIAL", "Razduženje br. " + d.getDocNo() + ": " + describe(d.getLines()));
+        events.record(nalogId, actor, "MATERIAL", "Razduženje br. " + d.getDocNo() + ": " + describe(req.lines(), d));
         return lines(nalogId);
     }
 
@@ -179,6 +199,21 @@ public class NalogMaterialService {
         if (actor == null || (actor.isAdmin() && !actor.isOwner())) {
             throw NalogException.forbidden("Menadžer nema pristup materijalu");
         }
+    }
+
+    private static String describe(List<LineRequest> added, StockDoc d) {
+        StringBuilder sb = new StringBuilder();
+        for (LineRequest r : added) {
+            StockDocLine l = d.getLines().stream().filter(x -> x.getPartId().equals(r.partId())).findFirst().orElse(null);
+            if (l == null) {
+                continue;
+            }
+            if (sb.length() > 0) {
+                sb.append("; ");
+            }
+            sb.append(l.getName()).append(" x ").append(r.quantity().setScale(3, RoundingMode.HALF_UP).toPlainString()).append(' ').append(l.getUnit());
+        }
+        return sb.toString();
     }
 
     private static String describe(List<StockDocLine> lines) {
