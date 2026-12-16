@@ -258,9 +258,13 @@ public class NalogService {
                 .map(StatusHistoryView::from).toList();
     }
 
-    public PageResponse<NalogSummary> list(NalogStatus status, String q, Long assignedTo, Instant from, Instant to, int page, int size, AuthUser actor) {
+    @Transactional(readOnly = true)
+    public PageResponse<NalogSummary> list(
+        NalogStatus status, String q, Long assignedTo,
+        Instant from, Instant to, int page, int size, AuthUser actor) {
+
         return list(status, q, assignedTo, from, to, false, page, size, actor);
-    }
+}
 
     /**
      * archive = true (technician): the nalozi that were taken away from him, newest first. They stay readable (with their
