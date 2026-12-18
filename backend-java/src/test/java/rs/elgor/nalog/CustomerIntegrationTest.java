@@ -29,9 +29,11 @@ class CustomerIntegrationTest extends AbstractIntegrationTest {
         assertEquals(2, customers.list(null).size());
         assertEquals(1, customers.list("petar").size());
         assertEquals(2, customers.list("060").size());                          // both share the phone number
-        CustomerView u = customers.update(c.id(), new CustomerRequest("Petar P.", "Nova 5", null, "061", null, null));
+        CustomerView u = customers.update(c.id(), new CustomerRequest("Petar P.", "Nova 5", null, "061", null, null), admin);
         assertEquals("Petar P.", u.fullName());
         assertNull(u.email());
+        assertEquals(403, assertThrows(NalogException.class,
+                () -> customers.update(c.id(), new CustomerRequest("X", "Y", null, "061", null, null), tech)).getStatus().value());
     }
 
     @Test

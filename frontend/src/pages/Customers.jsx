@@ -229,6 +229,41 @@ function CustomerDetailModal({ customerId, onClose, onChanged }) {
   const [deleteError, setDeleteError] = useState('');
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [form, setForm] = useState(null);
+  const [saveError, setSaveError] = useState('');
+  const [saveBusy, setSaveBusy] = useState(false);
+
+  function startEdit() {
+    const c0 = detail.customer;
+    setForm({ fullName: c0.fullName || '', phone: c0.phone || '', address: c0.address || '', city: c0.city || '',
+              email: c0.email || '', locationNotes: c0.locationNotes || '' });
+    setSaveError('');
+    setEditing(true);
+  }
+
+  async function saveEdit(e) {
+    e.preventDefault();
+    if (!form.fullName.trim()) return setSaveError(t('customers_nameRequired'));
+    if (!form.phone.trim()) return setSaveError(t('customers_phoneRequired'));
+    if (!form.address.trim()) return setSaveError(t('customers_addressRequired'));
+    setSaveBusy(true);
+    setSaveError('');
+    try {
+      const body = {
+        fullName: form.fullName.trim(), phone: form.phone.trim(), address: form.address.trim(),
+        city: form.city.trim() || null, email: form.email.trim() || null, locationNotes: form.locationNotes.trim() || null,
+      };
+      const updated = await nalogApi.updateCustomer(customerId, body);
+      setDetail({ ...detail, customer: updated });
+      setEditing(false);
+      onChanged();
+    } catch (err) {
+      setSaveError(err.message);
+    } finally {
+      setSaveBusy(false);
+    }
+  }
 
   useEffect(() => {
     let alive = true;
@@ -256,12 +291,37 @@ function CustomerDetailModal({ customerId, onClose, onChanged }) {
 
   return (
     <Modal title={c.fullName} onClose={onClose} width={520}>
-      <div style={{ fontSize: 13.5, marginBottom: 18, color: 'var(--stone)' }}>
-        <div>{c.phone}</div>
-        <div>{c.address}{c.city ? `, ${c.city}` : ''}</div>
-        {c.email && <div>{c.email}</div>}
-        {c.locationNotes && <div>{c.locationNotes}</div>}
-      </div>
+      {editing ? (
+        <form onSubmit={saveEdit} style={{ marginBottom: 18 }}>
+          <div className="field"><label>{t('customers_name')}</label>
+            <input className="input" value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} required autoFocus /></div>
+          <div className="field"><label>{t('customers_phone')}</label>
+            <input className="input" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} required /></div>
+          <div className="field"><label>{t('customers_address')}</label>
+            <input className="input" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} required /></div>
+          <div className="field"><label>{t('customers_city')}</label>
+            <input className="input" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} /></div>
+          <div className="field"><label>{t('customers_email')}</label>
+            <input className="input" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
+          <div className="field"><label>{t('customers_locationNotes')}</label>
+            <input className="input" value={form.locationNotes} onChange={(e) => setForm({ ...form, locationNotes: e.target.value })} /></div>
+          {saveError && <div style={{ color: 'var(--danger)', fontSize: 13, marginBottom: 12 }}>{saveError}</div>}
+          <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+            <button type="button" className="btn-secondary" onClick={() => setEditing(false)} style={{ padding: '8px 16px' }}>{t('newJob_cancel')}</button>
+            <button type="submit" className="btn" disabled={saveBusy}>{saveBusy ? t('customers_saving') : t('customers_save')}</button>
+          </div>
+        </form>
+      ) : (
+        <div style={{ fontSize: 13.5, marginBottom: 18, color: 'var(--stone)' }}>
+          <div>{c.phone}</div>
+          <div>{c.address}{c.city ? `, ${c.city}` : ''}</div>
+          {c.email && <div>{c.email}</div>}
+          {c.locationNotes && <div>{c.locationNotes}</div>}
+          {isAdminLevel(user?.role) && (
+            <button className="btn-secondary btn-sm" style={{ marginTop: 10 }} onClick={startEdit}>{t('customers_edit')}</button>
+          )}
+        </div>
+      )}
 
       <div style={{ marginBottom: 20 }}>
         <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--stone)', marginBottom: 8 }}>{t('customers_jobHistory')}</div>

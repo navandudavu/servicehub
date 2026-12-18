@@ -62,7 +62,10 @@ public class CustomerService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public CustomerView update(Long id, CustomerRequest r) {
+    public CustomerView update(Long id, CustomerRequest r, AuthUser actor) {
+        if (!actor.isAdmin()) {
+            throw NalogException.forbidden("Only an admin or manager can edit a customer");
+        }
         Customer c = load(id);
         apply(c, r);
         return view(customers.saveAndFlush(c));
