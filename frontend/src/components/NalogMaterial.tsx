@@ -3,6 +3,7 @@ import { nalogApi } from '../api/nalog';
 import { NalogApiError } from '../api/nalogApi';
 import { useLang } from '../i18n/typedLang';
 import type { HeldPart, MaterialLine } from '../types/nalog';
+import { fmtDate, fmtDateTime } from '../utils/dates';
 
 const QTY_RE = /^\d{1,9}([.,]\d{1,3})?$/;
 const norm = (q: string) => q.trim().replace(',', '.');
@@ -65,7 +66,7 @@ export function NalogMaterial({ nalogId, assigneeId, isAdmin, canAdd, canEdit }:
     if (ok) { setPicked(null); setQ(''); setQty('1'); setResults([]); }
   }
 
-  const fmt = (iso: string) => new Date(iso).toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short' });
+  const fmt = fmtDateTime;
 
   return (
     <div className="card" style={{ padding: 18, marginBottom: 16 }}>

@@ -4,6 +4,7 @@ import { formatMoney } from '../print/formatMoney';
 // A device type an admin added is printed by its own name.
 const applianceName = (type: string) => APPLIANCE_SR[type] ?? type;
 import type { CompanyInfo } from '../print/company';
+import { fmtDate } from '../utils/dates';
 
 /**
  * Printable A4 radni nalog. DISPLAY ONLY: every amount is a string from the backend,
@@ -21,13 +22,11 @@ const APPLIANCE_SR: Record<string, string> = {
 };
 const PAYMENT_SR: Record<PaymentType, string> = { CASH: 'Gotovina', CARD: 'Kartica', INVOICE: 'Virman / faktura' };
 const STATUS_SR: Record<NalogStatus, string> = {
-  DRAFT: 'Nacrt', DISPATCHED: 'Dodeljen', IN_PROGRESS: 'U toku',
+  DRAFT: 'Nedodeljen', DISPATCHED: 'Dodeljen', IN_PROGRESS: 'U toku',
   AWAITING_PARTS: 'Čeka delove', RECEIVED: 'Preuzet u servis', TESTING: 'Testira se', DRIVING: 'Vozi se',
   NEEDS_ELECTRICIAN: 'Potreban elektroničar', COMPLETED: 'Završen', CANCELLED: 'Otkazan',
 };
 
-const fmtDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('sr-Latn-RS', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Belgrade' });
 
 export const PRINT_CSS = `
   @page { size: A4; margin: 14mm; }

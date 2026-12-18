@@ -1,5 +1,6 @@
 import { useLang } from '../i18n/typedLang';
 import type { NalogEventView } from '../types/nalog';
+import { fmtDate, fmtDateTime } from '../utils/dates';
 
 /** The complete history of a nalog, oldest first: who did what and when. STATUS lines come as "FROM -> TO" codes and are translated here. */
 export function NalogTimeline({ events }: { events: NalogEventView[] }) {
@@ -18,7 +19,7 @@ export function NalogTimeline({ events }: { events: NalogEventView[] }) {
             <span style={{ color: 'var(--stone)', fontWeight: 600 }}>{t(`timeline_${e.kind}`)}</span>{text(e) ? ` · ${text(e)}` : ''}
           </div>
           <div style={{ color: 'var(--stone)', fontSize: 12 }}>
-            {new Date(e.at).toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short' })}{e.by ? ` · ${t('nalogDetail_by')} ${e.by}` : ''}
+            {fmtDateTime(e.at)}{e.by ? ` · ${t('nalogDetail_by')} ${e.by}` : ''}
           </div>
         </div>
       ))}

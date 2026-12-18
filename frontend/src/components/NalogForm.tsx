@@ -3,6 +3,7 @@ import { nalogApi } from '../api/nalog';
 import { NalogApiError } from '../api/nalogApi';
 import Modal from './Modal';
 import { useLang } from '../i18n/typedLang';
+import DateField from './DateField';
 import {
   APPLIANCE_TYPES, PAYMENT_TYPES,
   type ApplianceType, type CreateNalogRequest, type CustomerView, type NalogResponse,
@@ -326,7 +327,7 @@ export function NalogForm({ isAdmin, onCreated, editing, onSaved }: Props) {
           </Field>
           {!editing && (
             <Field label={t('nalogForm_scheduledAt')} error={fe('scheduledAt')}>
-              <input className="input" type="date" value={scheduledAt} onChange={(e) => setScheduledAt(e.target.value)} />
+              <DateField value={scheduledAt} onChange={setScheduledAt} />
             </Field>
           )}
           {isAdmin && !editing && (

@@ -68,8 +68,27 @@ class MaterialArchiveIntegrationTest extends AbstractIntegrationTest {
         // 2 of 3 are used, so 2 more is too much; 1 more is fine
         assertEquals(400, assertThrows(NalogException.class,
                 () -> material.add(n.id(), new MaterialRequest(List.of(new LineRequest(part, new BigDecimal("2")))), tech2)).getStatus().value());
-        assertEquals(2, material.add(n.id(), new MaterialRequest(List.of(new LineRequest(part, BigDecimal.ONE))), tech2).size());
+        List<MaterialLine> after = material.add(n.id(), new MaterialRequest(List.of(new LineRequest(part, BigDecimal.ONE))), tech2);
+        assertEquals(1, after.size());                                  // same part: the quantity is added to the existing line
+        assertEquals(new BigDecimal("3.000"), after.get(0).quantity());
+        assertEquals(1, count("stock_doc WHERE doc_type = 'RAZ' AND nalog_id IS NOT NULL"));   // still ONE Razduzenje for the nalog
         assertEquals(0, stock.heldParts(2L, null, tech2).size());      // nothing left, so it is no longer in his list
+    }
+
+    @Test
+    void everyMaterialAddedToANalogLandsInTheSameRazduzenje() {
+        long a = insertPart("A2");
+        long b = insertPart("B2");
+        NalogResponse n = nalogFor(2);
+        zaduzi(2, a, "5");
+        zaduzi(2, b, "5");
+
+        material.add(n.id(), new MaterialRequest(List.of(new LineRequest(a, BigDecimal.ONE))), tech2);
+        List<MaterialLine> lines = material.add(n.id(), new MaterialRequest(List.of(new LineRequest(b, new BigDecimal("2")))), tech2);
+
+        assertEquals(2, lines.size());
+        assertEquals(1, count("stock_doc WHERE doc_type = 'RAZ' AND nalog_id IS NOT NULL"));
+        assertEquals(lines.get(0).docId(), lines.get(1).docId());
     }
 
     @Test

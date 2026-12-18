@@ -7,6 +7,8 @@ import Modal from '../components/Modal';
 import Spinner from '../components/Spinner';
 import { useLang } from '../i18n/typedLang';
 import type { PageResponse, PartResponse, StockDocSummary, StockDocType, StockDocView, StockRevisionView, TechnicianView } from '../types/nalog';
+import { fmtDateTime } from '../utils/dates';
+import DateField from '../components/DateField';
 
 const PAGE_SIZE = 20;
 const QTY_RE = /^\d{1,9}([.,]\d{1,3})?$/;
@@ -148,7 +150,7 @@ export default function StockDocs({ type }: { type: StockDocType }) {
     }
   }
 
-  const fmt = (iso: string) => new Date(iso).toLocaleString(lang === 'sr' ? 'sr-Latn-RS' : 'en-GB');
+  const fmt = fmtDateTime;
   const printAllUrl = () => {
     const p = new URLSearchParams({ type });
     if (fTech !== '') p.set('technicianId', String(fTech));
@@ -170,7 +172,7 @@ export default function StockDocs({ type }: { type: StockDocType }) {
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 12 }}>
           <div style={{ width: 230 }}>
             <label style={{ fontSize: 12 }}>{t('stockDoc_datetime')}</label>
-            <input className="input" type="datetime-local" value={docAt} onChange={(e) => setDocAt(e.target.value)} />
+            <DateField withTime value={docAt} onChange={setDocAt} />
           </div>
           <div style={{ flex: 1, minWidth: 220 }}>
             <label style={{ fontSize: 12 }}>{t('stockDoc_technician')}</label>
@@ -269,11 +271,11 @@ export default function StockDocs({ type }: { type: StockDocType }) {
         </div>
         <div>
           <label style={{ fontSize: 12 }}>{t('stockDoc_from')}</label>
-          <input className="input" type="date" value={fFrom} onChange={(e) => { setFFrom(e.target.value); setPage(0); }} />
+          <DateField value={fFrom} onChange={(v) => { setFFrom(v); setPage(0); }} />
         </div>
         <div>
           <label style={{ fontSize: 12 }}>{t('stockDoc_to')}</label>
-          <input className="input" type="date" value={fTo} onChange={(e) => { setFTo(e.target.value); setPage(0); }} />
+          <DateField value={fTo} onChange={(v) => { setFTo(v); setPage(0); }} />
         </div>
         <button type="button" className="btn-secondary" disabled={!list || list.totalItems === 0} onClick={() => navigate(printAllUrl())}>{t('stockDoc_printAll')}</button>
       </div>
@@ -296,7 +298,7 @@ export default function StockDocs({ type }: { type: StockDocType }) {
             <tbody>
               {list.items.map((d) => (
                 <tr key={d.id} style={{ borderTop: '1px solid var(--border)' }}>
-                  <td style={{ padding: '9px 14px', fontFamily: 'var(--mono)', fontWeight: 600 }}>{d.docNo}{d.nalogId && <> · <Link to={`/nalozi/${d.nalogId}`}>{d.nalogNumber}</Link></>}</td>
+                  <td style={{ padding: '9px 14px', fontFamily: 'var(--mono)', fontWeight: 600 }}>{d.docNo}{d.nalogId ? <> · <Link to={`/nalozi/${d.nalogId}`}>{d.nalogNumber}</Link></> : d.type === 'RAZ' && <> · {t('stockDoc_manualRaz')}</>}</td>
                   <td style={{ whiteSpace: 'nowrap' }}>{fmt(d.docAt)}</td>
                   <td>{d.technicianName}</td>
                   <td style={{ textAlign: 'right', fontFamily: 'var(--mono)' }}>{d.lineCount}</td>

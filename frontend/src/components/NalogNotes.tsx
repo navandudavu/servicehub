@@ -5,6 +5,7 @@ import ConfirmDialog from './ConfirmDialog';
 import { useLang } from '../i18n/typedLang';
 import { usePolling } from '../hooks/usePolling';
 import type { NoteView } from '../types/nalog';
+import { fmtDate, fmtDateTime } from '../utils/dates';
 
 const MAX_LEN = 2000;
 
@@ -86,7 +87,7 @@ export function NalogNotes({ nalogId, isAdmin, locked = false }: { nalogId: numb
       {notes && notes.map((n, i) => (
         <div key={n.id} style={{ padding: '8px 0', borderBottom: i < notes.length - 1 ? '1px solid var(--border)' : 'none' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 12, color: 'var(--stone)' }}>
-            <span>{n.authorName} · {new Date(n.createdAt).toLocaleString(locale)}</span>
+            <span>{n.authorName} · {fmtDateTime(n.createdAt)}</span>
             {isAdmin && !locked && (
               <button className="btn-danger-outline btn-xs" onClick={() => setDeleteTarget(n)}>{t('notes_delete')}</button>
             )}

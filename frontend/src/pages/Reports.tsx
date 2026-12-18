@@ -4,6 +4,9 @@ import { NalogApiError } from '../api/nalogApi';
 import Spinner from '../components/Spinner';
 import { useLang } from '../i18n/typedLang';
 import type { CountsReport, TechnicianView } from '../types/nalog';
+import DateField from '../components/DateField';
+import { fmtDay } from '../utils/dates';
+import { COMPANY } from '../print/company';
 
 const p2 = (n: number) => String(n).padStart(2, '0');
 const dateInput = (d: Date) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
@@ -80,10 +83,10 @@ export default function Reports() {
 
       <div style={{ display: 'flex', gap: 10, alignItems: 'flex-end', flexWrap: 'wrap', marginBottom: 14 }}>
         <label style={{ fontSize: 12.5 }}>{t('reports_from')}<br />
-          <input className="input" type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} />
+          <DateField value={from} max={to} onChange={setFrom} />
         </label>
         <label style={{ fontSize: 12.5 }}>{t('reports_to')}<br />
-          <input className="input" type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} />
+          <DateField value={to} min={from} onChange={setTo} />
         </label>
         <button className="btn-secondary btn-sm" onClick={() => preset(monthStart(), new Date())}>{t('reports_thisMonth')}</button>
         <button className="btn-secondary btn-sm" onClick={() => preset(monthStart(-1), new Date(new Date().getFullYear(), new Date().getMonth(), 0))}>{t('reports_lastMonth')}</button>
@@ -94,15 +97,22 @@ export default function Reports() {
         </button>
       </div>
 
-      <style>{`@media print { aside, .no-print { display: none !important; } main { padding: 0 !important; } body.print-counts .rep > :not(.sec-counts) { display: none !important; } }`}</style>
+      <style>{`@media screen { .print-only { display: none !important; } } @media print { .print-only { display: flex !important; } aside, .no-print { display: none !important; } main { padding: 0 !important; } body.print-counts .rep > :not(.sec-counts) { display: none !important; } }`}</style>
       <div style={{ fontSize: 12.5, color: 'var(--stone)', marginBottom: 16 }}>{t('reports_note')}</div>
 
       {error && <div role="alert" style={{ color: 'var(--danger)', fontSize: 13, marginBottom: 12 }}>{error}</div>}
 
       {/* ---- nalozi per worker, by status ---- */}
       <div className="sec-counts">
+        <div className="print-only" style={{ alignItems: 'center', gap: 12, marginBottom: 10 }}>
+          <img src="/elgor-logo.png" alt="" style={{ width: '17mm', height: '17mm' }} />
+          <div>
+            <div style={{ fontWeight: 700, fontSize: 15 }}>{COMPANY.name}</div>
+            <div style={{ fontSize: 11 }}>{COMPANY.address} · {COMPANY.email}</div>
+          </div>
+        </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '24px 0 8px', flexWrap: 'wrap' }}>
-          <h2 style={{ fontSize: 16, fontWeight: 600, margin: 0, flex: 1 }}>{t('reports_countsTitle')} ({from} – {to})</h2>
+          <h2 style={{ fontSize: 16, fontWeight: 600, margin: 0, flex: 1 }}>{t('reports_countsTitle')} ({fmtDay(from)} – {fmtDay(to)})</h2>
           <select className="input no-print" style={{ width: 'auto' }} value={techFilter} onChange={(e) => setTechFilter(e.target.value)}>
             <option value="">{t('stockDoc_allTechnicians')}</option>
             {technicians.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
