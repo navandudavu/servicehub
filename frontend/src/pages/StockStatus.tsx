@@ -15,7 +15,7 @@ const dayAfter = (d: string) => { const x = new Date(`${d}T00:00:00`); x.setDate
 export default function StockStatus() {
   const { t, lang } = useLang();
   const navigate = useNavigate();
-  const [fromDay, setFromDay] = useState(todayStr());
+  const [fromDay, setFromDay] = useState('2025-01-01');
   const [toDay, setToDay] = useState(todayStr());
   const [techId, setTechId] = useState('');
   const [technicians, setTechnicians] = useState<TechnicianView[]>([]);
