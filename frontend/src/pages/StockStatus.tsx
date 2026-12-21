@@ -15,7 +15,7 @@ const dayAfter = (d: string) => { const x = new Date(`${d}T00:00:00`); x.setDate
 export default function StockStatus() {
   const { t, lang } = useLang();
   const navigate = useNavigate();
-  const [fromDay, setFromDay] = useState(todayStr());
+  const [fromDay, setFromDay] = useState('2025-01-01');
   const [toDay, setToDay] = useState(todayStr());
   const [techId, setTechId] = useState('');
   const [technicians, setTechnicians] = useState<TechnicianView[]>([]);
@@ -38,6 +38,24 @@ export default function StockStatus() {
   }, [fromDay, toDay, techId]);
 
   const fmt = fmtDateTime;
+  // Razduzenja of the same nalog (and technician) share one box on screen; the print stays per document
+  const boxes = (() => {
+    const out: { key: string; docs: StockDocView[] }[] = [];
+    const byNalog = new Map<string, { key: string; docs: StockDocView[] }>();
+    for (const d of docs ?? []) {
+      if (d.type === 'RAZ' && d.nalogId) {
+        const k = `n${d.nalogId}-${d.technicianId}`;
+        const ex = byNalog.get(k);
+        if (ex) { ex.docs.push(d); continue; }
+        const bx = { key: k, docs: [d] };
+        byNalog.set(k, bx);
+        out.push(bx);
+      } else {
+        out.push({ key: `d${d.id}`, docs: [d] });
+      }
+    }
+    return out;
+  })();
   const print = () => {
     const p = new URLSearchParams({ from: dayStart(fromDay), to: dayAfter(toDay), summary: '1', fromDay, toDay, back: '/stock-status' });
     if (techId) p.set('technicianId', techId);
@@ -68,24 +86,27 @@ export default function StockStatus() {
       {failed && <p>{t('nalogForm_unexpected')}</p>}
       {!docs && !failed && <Spinner label={t('jobBoard_loading')} />}
       {docs && docs.length === 0 && <p style={{ color: 'var(--stone)' }}>{t('stockStatus_empty')}</p>}
-      {docs && docs.map((d) => (
-        <div key={d.id} className="card" style={{ padding: 16, marginBottom: 12 }}>
+      {docs && boxes.map((bx) => (
+        <div key={bx.key} className="card" style={{ padding: 16, marginBottom: 12 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
-            <strong>{d.type === 'ZAD' ? t('stockDoc_title_zad') : t('stockDoc_title_raz')} {d.docNo}</strong>
+            <strong>
+              {bx.docs[0].type === 'ZAD' ? t('stockDoc_title_zad') : t('stockDoc_title_raz')} {bx.docs.map((x) => x.docNo).join(', ')}
+            </strong>
             <span style={{ color: 'var(--stone)', fontSize: 13 }}>
-              {fmt(d.docAt)} · {d.technicianName}
-              {d.nalogId ? <> · {t('stockStatus_fromNalog')} <Link to={`/nalozi/${d.nalogId}`}>{d.nalogNumber}</Link></> : d.type === 'RAZ' && <> · {t('stockDoc_manualRaz')}</>}
+              {bx.docs.length === 1 && <>{fmt(bx.docs[0].docAt)} · </>}{bx.docs[0].technicianName}
+              {bx.docs[0].nalogId ? <> · {t('stockStatus_fromNalog')} <Link to={`/nalozi/${bx.docs[0].nalogId}`}>{bx.docs[0].nalogNumber}</Link></> : bx.docs[0].type === 'RAZ' && <> · {t('stockDoc_manualRaz')}</>}
             </span>
           </div>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13.5 }}>
             <tbody>
-              {d.lines.map((l) => (
-                <tr key={l.id} style={{ borderTop: '1px solid var(--border)' }}>
+              {bx.docs.flatMap((d) => d.lines.map((l) => (
+                <tr key={`${d.id}-${l.id}`} style={{ borderTop: '1px solid var(--border)' }}>
                   <td style={{ padding: '4px 0', width: 120 }}>{l.sku ?? ''}</td>
                   <td>{l.name}</td>
+                  {bx.docs.length > 1 && <td style={{ color: 'var(--stone)', fontSize: 12.5, whiteSpace: 'nowrap' }}>{fmt(d.docAt)}</td>}
                   <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>{l.quantity} {l.unit}</td>
                 </tr>
-              ))}
+              )))}
             </tbody>
           </table>
         </div>
