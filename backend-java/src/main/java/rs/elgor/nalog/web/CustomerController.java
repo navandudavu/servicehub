@@ -45,8 +45,8 @@ public class CustomerController {
     }
 
     @PutMapping("/{id}")
-    public CustomerView update(@PathVariable Long id, @Valid @RequestBody CustomerRequest request) {
-        return customers.update(id, request);
+    public CustomerView update(@PathVariable Long id, @Valid @RequestBody CustomerRequest request, @AuthenticationPrincipal Jwt jwt) {
+        return customers.update(id, request, directory.resolve(jwt));
     }
 
     /** Admin only (checked in the service). Customers with nalozi are skipped and listed in the answer. */
