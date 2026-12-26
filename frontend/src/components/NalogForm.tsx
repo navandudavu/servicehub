@@ -65,6 +65,7 @@ export function NalogForm({ isAdmin, onCreated, editing, onSaved }: Props) {
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
   const [city, setCity] = useState('');
+  const [email, setEmail] = useState('');
   const [locationNotes, setLocationNotes] = useState('');
 
   // --- appliance / issue ---
@@ -150,6 +151,7 @@ export function NalogForm({ isAdmin, onCreated, editing, onSaved }: Props) {
         newCustomer: customer ? null : {
           fullName, phone, address,
           city: city || null,
+          email: email.trim() || null,
           locationNotes: locationNotes || null,
         },
         appliance: { type: applianceType, brand, model: model || null, serialNumber: serialNumber || null },
@@ -180,6 +182,7 @@ export function NalogForm({ isAdmin, onCreated, editing, onSaved }: Props) {
       newCustomer: customer ? null : {
         fullName, phone, address,
         city: city || null,
+        email: email.trim() || null,
         locationNotes: locationNotes || null,
       },
       appliance: { type: applianceType, brand, model: model || null, serialNumber: serialNumber || null },
@@ -232,7 +235,7 @@ export function NalogForm({ isAdmin, onCreated, editing, onSaved }: Props) {
             <button type="button" className="btn-secondary btn-sm" onClick={() => {
               if (editing) {                      // start the "new customer" form from the current details, to fix a typo
                 setFullName(customer.fullName); setPhone(customer.phone); setAddress(customer.address);
-                setCity(customer.city ?? ''); setLocationNotes(customer.locationNotes ?? '');
+                setCity(customer.city ?? ''); setEmail(customer.email ?? ''); setLocationNotes(customer.locationNotes ?? '');
               }
               setCustomer(null); setCustomerQuery('');
             }}>
@@ -270,6 +273,9 @@ export function NalogForm({ isAdmin, onCreated, editing, onSaved }: Props) {
               </Field>
               <Field label={t('nalogForm_city')}>
                 <input className="input" value={city} onChange={(e) => setCity(e.target.value)} />
+              </Field>
+              <Field label={t('nalogForm_email')} error={fe('newCustomer.email')}>
+                <input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
               </Field>
             </div>
             <Field label={t('nalogForm_locationNotes')}>
